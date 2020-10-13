@@ -24,6 +24,7 @@ package org.capnproto;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
+import java.util.List;
 
 public final class BuilderArena implements Arena {
     public enum AllocationStrategy {
@@ -37,6 +38,35 @@ public final class BuilderArena implements Arena {
 
     public final ArrayList<SegmentBuilder> segments;
     private final Allocator allocator;
+
+    private CapTableBuilder localCapTable = new CapTableBuilder() {
+
+        List<ClientHook> capTable = new ArrayList<>();
+
+        @Override
+        public int injectCap(ClientHook cap) {
+            int result = this.capTable.size();
+            capTable.add(cap);
+            return result;
+        }
+
+        @Override
+        public void dropCap(int index) {
+            if (index < this.capTable.size()) {
+                assert false : "Invalid capability descriptor in message.";
+                return;
+            }
+            this.capTable.set(index, null);
+
+        }
+
+        @Override
+        public ClientHook extractCap(int index) {
+            return index < this.capTable.size()
+                    ? this.capTable.get(index)
+                    : null;
+        }
+    };
 
     public BuilderArena(int firstSegmentSizeWords, AllocationStrategy allocationStrategy) {
         this.segments = new ArrayList<SegmentBuilder>();
@@ -64,28 +94,14 @@ public final class BuilderArena implements Arena {
         this.allocator = allocator;
     }
 
-     /**
-     * Constructs a BuilderArena from a ReaderArena and uses the size of the largest segment
-     * as the next allocation size.
-     */
-    BuilderArena(ReaderArena arena) {
-        this.segments = new ArrayList<SegmentBuilder>();
-        int largestSegment = SUGGESTED_FIRST_SEGMENT_WORDS*Constants.BYTES_PER_WORD;
-        for (int ii = 0; ii < arena.segments.size(); ++ii) {
-            SegmentReader segment = arena.segments.get(ii);
-            SegmentBuilder segmentBuilder = new SegmentBuilder(segment.buffer, this);
-            segmentBuilder.id = ii;
-            segmentBuilder.pos = segmentBuilder.capacity(); // buffer is pre-filled
-            segments.add(segmentBuilder);
+    CapTableBuilder getLocalCapTable() {
+        return this.localCapTable;
+    }
 
-            // Find the largest segment for the allocation strategy.
-            largestSegment = Math.max(largestSegment, segment.buffer.capacity());
-        }
-        DefaultAllocator defaultAllocator = new DefaultAllocator(SUGGESTED_ALLOCATION_STRATEGY);
-
-        // Use largest segment as next size.
-        defaultAllocator.setNextAllocationSizeBytes(largestSegment);
-        this.allocator = defaultAllocator;
+    CapTableBuilder releaseLocalCapTable() {
+        var tmp = this.localCapTable;
+        this.localCapTable = null;
+        return tmp;
     }
 
     @Override
