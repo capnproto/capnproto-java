@@ -1,26 +1,23 @@
 package org.capnproto;
 
-
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionStage;
 
-public class StreamingRequest<Params> {
+public interface StreamingRequest<Params> {
 
-    private final FromPointerBuilder<Params> paramsBuilder;
-    AnyPointer.Builder params;
-    RequestHook hook;
+    FromPointerBuilder<Params> getParamsFactory();
 
-    StreamingRequest(FromPointerBuilder<Params> paramsBuilder,
-                     AnyPointer.Builder params, RequestHook hook) {
-        this.paramsBuilder = paramsBuilder;
-        this.params = params;
-        this.hook = hook;
+    StreamingRequest<AnyPointer.Builder> getTypelessRequest();
+
+    default Params getParams() {
+        return this.getTypelessRequest().getParams().getAs(this.getParamsFactory());
     }
 
-    CompletionStage<?> send() {
-        var promise = hook.sendStreaming();
-        hook = null; // prevent reuse
-        return promise;
+    default RequestHook getHook() {
+        return this.getTypelessRequest().getHook();
+    }
+
+    default CompletableFuture<java.lang.Void> send() {
+        return this.getHook().sendStreaming();
     }
 }
 
