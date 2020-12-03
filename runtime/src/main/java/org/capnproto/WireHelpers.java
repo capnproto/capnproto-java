@@ -1237,7 +1237,7 @@ final class WireHelpers {
 
         if (WirePointer.isNull(ref)) {
             if (defaultSegment == null) {
-                return factory.constructReader(SegmentReader.EMPTY, 0, 0, 0, 0, (short) 0, 0x7fffffff);
+                return factory.constructReader(SegmentReader.EMPTY, capTable, 0, 0, 0, 0, (short) 0, 0x7fffffff);
             } else {
                 segment = defaultSegment;
                 refOffset = defaultOffset;
@@ -1306,13 +1306,13 @@ final class WireHelpers {
               default: break;
             }
 
-            return factory.constructReader(resolved.segment,
-                                       ptr * Constants.BYTES_PER_WORD,
-                                       size,
-                                       wordsPerElement * Constants.BITS_PER_WORD,
-                                       dataSize * Constants.BITS_PER_WORD,
-                                       ptrCount,
-                                       nestingLimit - 1);
+            return factory.constructReader(resolved.segment, capTable,
+                                             ptr * Constants.BYTES_PER_WORD,
+                                             size,
+                                             wordsPerElement * Constants.BITS_PER_WORD,
+                                             StructPointer.dataSize(tag) * Constants.BITS_PER_WORD,
+                                             StructPointer.ptrCount(tag),
+                                             nestingLimit - 1);
         }
         default : {
             //# This is a primitive or pointer list, but all such
@@ -1357,6 +1357,7 @@ final class WireHelpers {
             }
 
             return factory.constructReader(resolved.segment,
+                                             capTable,
                                              resolved.ptr * Constants.BYTES_PER_WORD,
                                              elementCount,
                                              step,
