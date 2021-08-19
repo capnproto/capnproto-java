@@ -21,8 +21,6 @@
 
 package org.capnproto;
 
-import java.util.Optional;
-
 /**
  * Serialization using the packed encoding: https://capnproto.org/encoding.html#packing
  */

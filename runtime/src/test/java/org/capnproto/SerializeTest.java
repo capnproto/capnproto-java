@@ -72,7 +72,7 @@ public class SerializeTest {
 
       byte[] outputBytes = new byte[exampleBytes.length];
       Serialize.write(new ArrayOutputStream(ByteBuffer.wrap(outputBytes)), messageReader);
-      assertArrayEquals(exampleBytes, outputBytes);
+      Assert.assertArrayEquals(exampleBytes, outputBytes);
     }
 
     // ------

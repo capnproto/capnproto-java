@@ -43,7 +43,7 @@ public final class Serialize {
         return result;
     }
 
-    static final int MAX_SEGMENT_WORDS = (1 << 28) - 1;
+    static int MAX_SEGMENT_WORDS = (1 << 28) - 1;
 
     static ByteBuffer makeByteBufferForWords(int words) throws IOException {
         if (words > MAX_SEGMENT_WORDS) {
@@ -51,25 +51,6 @@ public final class Serialize {
              throw new DecodeException("segment has too many words (" + words + ")");
         }
         return makeByteBuffer(words * Constants.BYTES_PER_WORD);
-    }
-
-    /**
-     * Attempts to fill the provided byte buffer using bytes from the provided ReadableByteChannel. Once the buffer has
-     * been filled *or* the ReadableByteChannel has reached end-of-stream, returns the number of bytes read.
-     */
-    private static int tryFillBuffer(ByteBuffer buffer, ReadableByteChannel bc) throws IOException {
-        int initialPosition = buffer.position();
-
-        while (buffer.hasRemaining()) {
-            int r = bc.read(buffer);
-            if (r == 0) {
-                throw new IOException("Read zero bytes. Is the channel in non-blocking mode?");
-            } else if (r < 0) {
-                break;
-            }
-        }
-
-        return buffer.position() - initialPosition;
     }
 
     public static void fillBuffer(ByteBuffer buffer, ReadableByteChannel bc) throws IOException {
@@ -123,9 +104,6 @@ public final class Serialize {
         return doRead(bc, options, firstWord);
     }
 
-    private static MessageReader doRead(ReadableByteChannel bc,
-                                        ReaderOptions options,
-                                        ByteBuffer firstWord) throws IOException {
         int rawSegmentCount = firstWord.getInt(0);
         if (rawSegmentCount < 0 || rawSegmentCount > 511) {
             throw new DecodeException("segment count must be between 0 and 512");
@@ -133,11 +111,12 @@ public final class Serialize {
 
         int segmentCount = 1 + rawSegmentCount;
 
-        int segment0Size = firstWord.getInt(4);
-
-        if (segment0Size < 0) {
-            throw new DecodeException("segment 0 has more than 2^31 words, which is unsupported");
+        int segment0Size = 0;
+        if (segmentCount > 0) {
+            segment0Size = firstWord.getInt(4);
         }
+
+        long totalWords = segment0Size;
 
         long totalWords = segment0Size;
 

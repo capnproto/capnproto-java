@@ -5,7 +5,7 @@
     <artifactId>benchmark</artifactId>
     <packaging>jar</packaging>
     <description>capnproto-java benchmark</description>
-    <version>0.1.17-SNAPSHOT</version>
+    <version>0.1.10-SNAPSHOT</version>
     <name>capnproto-java benchmark</name>
     <organization>
         <name>org.capnproto</name>
@@ -31,15 +31,15 @@
     </developers>
     <properties>
       <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-      <maven.compiler.source>1.8</maven.compiler.source>
-      <maven.compiler.target>1.8</maven.compiler.target>
-      <maven.compiler.release>8</maven.compiler.release>
+      <maven.compiler.source>14</maven.compiler.source>
+      <maven.compiler.target>14</maven.compiler.target>
+      <maven.compiler.release>14</maven.compiler.release>
     </properties>
     <dependencies>
         <dependency>
           <groupId>org.capnproto</groupId>
           <artifactId>runtime</artifactId>
-          <version>0.1.17-SNAPSHOT</version>
+          <version>0.1.10-SNAPSHOT</version>
         </dependency>
     </dependencies>
 
