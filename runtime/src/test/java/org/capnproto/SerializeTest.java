@@ -29,16 +29,15 @@ import java.nio.channels.CompletionHandler;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 
-import java.io.IOException;
+import org.junit.Assert;
+import org.junit.Ignore;
+import org.junit.Test;
+
 import java.nio.ByteBuffer;
 import java.util.Arrays;
-import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 public class SerializeTest {
 
@@ -234,11 +233,11 @@ public class SerializeTest {
   }
 
     @Test
-    @Disabled("Ignored by default because the huge array used in the test results in a long execution")
+    @Ignore("Ignored by default because the huge array used in the test results in a long execution")
     public void computeSerializedSizeInWordsShouldNotOverflowOnLargeSegmentCounts() {
         ByteBuffer dummySegmentBuffer = ByteBuffer.allocate(0);
         ByteBuffer[] segments = new ByteBuffer[Integer.MAX_VALUE / 2];
         Arrays.fill(segments, dummySegmentBuffer);
-        assertEquals(Serialize.computeSerializedSizeInWords(segments), (segments.length * 4L + 4) / Constants.BYTES_PER_WORD);
+        assertThat(Serialize.computeSerializedSizeInWords(segments), is((segments.length * 4L + 4) / Constants.BYTES_PER_WORD));
     }
 }
