@@ -43,7 +43,7 @@ public final class Serialize {
         return result;
     }
 
-    static int MAX_SEGMENT_WORDS = (1 << 28) - 1;
+    static final int MAX_SEGMENT_WORDS = (1 << 28) - 1;
 
     static ByteBuffer makeByteBufferForWords(int words) throws IOException {
         if (words > MAX_SEGMENT_WORDS) {
@@ -111,10 +111,7 @@ public final class Serialize {
 
         int segmentCount = 1 + rawSegmentCount;
 
-        int segment0Size = 0;
-        if (segmentCount > 0) {
-            segment0Size = firstWord.getInt(4);
-        }
+        int segment0Size = firstWord.getInt(4);
 
         long totalWords = segment0Size;
 
