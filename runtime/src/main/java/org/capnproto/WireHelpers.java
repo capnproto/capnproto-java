@@ -1319,8 +1319,8 @@ final class WireHelpers {
             //# lists can also be interpreted as struct lists. We
             //# need to compute the data size and pointer count for
             //# such structs.
-            int dataSize = ElementSize.dataBitsPerElement(oldSize);
-            int pointerCount = ElementSize.pointersPerElement(oldSize);
+            int dataSize = ElementSize.dataBitsPerElement(elementSize);
+            int pointerCount = ElementSize.pointersPerElement(elementSize);
             int elementCount = ListPointer.elementCount(resolved.ref);
             int step = dataSize + pointerCount * Constants.BITS_PER_POINTER;
 
