@@ -1,4 +1,4 @@
-# capnproto-java: Cap'n Proto for Java
+# capnproto-java: Cap'n Proto for Java (RPC Bonus Edition)
 
 [![Build Status](https://travis-ci.org/vaci/capnproto-java-rpc.svg?branch=master)](https://travis-ci.org/vaci/capnproto-java-rpc)
 
