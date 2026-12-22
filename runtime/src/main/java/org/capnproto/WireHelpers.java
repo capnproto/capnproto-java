@@ -206,7 +206,7 @@ final class WireHelpers {
                 if (FarPointer.isDoubleFar(ref)) {
                     SegmentBuilder otherSegment = segment.getArena().getSegment(FarPointer.getSegmentId(pad));
                     if (otherSegment.isWritable()) {
-                        zeroObject(otherSegment, capTable, padOffset + 1, FarPointer.positionInSegment(pad));
+                        zeroObject(otherSegment, capTable, segment.get(padOffset + 1), FarPointer.positionInSegment(pad));
                     }
                     segment.buffer.putLong(padOffset * 8, 0L);
                     segment.buffer.putLong((padOffset + 1) * 8, 0L);
@@ -826,10 +826,12 @@ final class WireHelpers {
                 return new Text.Builder();
             } else {
                 Text.Builder builder = initTextPointer(refOffset, segment, capTable, defaultSize);
-                // TODO is there a way to do this with bulk methods?
-                for (int i = 0; i < builder.size; ++i) {
-                    builder.buffer.put(builder.offset + i, defaultBuffer.get(defaultOffset * 8 + i));
-                }
+
+                ByteBuffer slice = defaultBuffer.duplicate();
+                slice.position(defaultOffset * 8);
+                slice.limit(defaultOffset * 8 + defaultSize);
+                builder.buffer.position(builder.offset);
+                builder.buffer.put(slice);
                 return builder;
             }
         }
@@ -899,10 +901,12 @@ final class WireHelpers {
                 return new Data.Builder();
             } else {
                 Data.Builder builder = initDataPointer(refOffset, segment, capTable, defaultSize);
-                // TODO is there a way to do this with bulk methods?
-                for (int i = 0; i < builder.size; ++i) {
-                    builder.buffer.put(builder.offset + i, defaultBuffer.get(defaultOffset * 8 + i));
-                }
+
+                ByteBuffer slice = defaultBuffer.duplicate();
+                slice.position(defaultOffset * 8);
+                slice.limit(defaultOffset * 8 + defaultSize);
+                builder.buffer.position(builder.offset);
+                builder.buffer.put(slice);
                 return builder;
             }
         }
@@ -966,9 +970,8 @@ final class WireHelpers {
                                         resolved.ptr * Constants.BYTES_PER_WORD,
                                         (resolved.ptr + dataSizeWords),
                                         dataSizeWords * Constants.BITS_PER_WORD,
-                                        StructPointer.ptrCount(resolved.ref),
+                                        (short)StructPointer.ptrCount(resolved.ref),
                                         nestingLimit - 1);
-
     }
 
     static StructReader readStructPointer(SegmentReader segment,
@@ -1008,7 +1011,7 @@ final class WireHelpers {
                 resolved.ptr * Constants.BYTES_PER_WORD,
                 (resolved.ptr + dataSizeWords),
                 dataSizeWords * Constants.BITS_PER_WORD,
-                StructPointer.ptrCount(resolved.ref),
+                (short)StructPointer.ptrCount(resolved.ref),
                 nestingLimit - 1);
 
     }
@@ -1307,20 +1310,20 @@ final class WireHelpers {
             }
 
             return factory.constructReader(resolved.segment, capTable,
-                                             ptr * Constants.BYTES_PER_WORD,
-                                             size,
-                                             wordsPerElement * Constants.BITS_PER_WORD,
-                                             StructPointer.dataSize(tag) * Constants.BITS_PER_WORD,
-                                             StructPointer.ptrCount(tag),
-                                             nestingLimit - 1);
+                                       ptr * Constants.BYTES_PER_WORD,
+                                       size,
+                                       wordsPerElement * Constants.BITS_PER_WORD,
+                                       dataSize * Constants.BITS_PER_WORD,
+                                       ptrCount,
+                                       nestingLimit - 1);
         }
         default : {
             //# This is a primitive or pointer list, but all such
             //# lists can also be interpreted as struct lists. We
             //# need to compute the data size and pointer count for
             //# such structs.
-            int dataSize = ElementSize.dataBitsPerElement(elementSize);
-            int pointerCount = ElementSize.pointersPerElement(elementSize);
+            int dataSize = ElementSize.dataBitsPerElement(oldSize);
+            int pointerCount = ElementSize.pointersPerElement(oldSize);
             int elementCount = ListPointer.elementCount(resolved.ref);
             int step = dataSize + pointerCount * Constants.BITS_PER_POINTER;
 

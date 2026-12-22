@@ -211,10 +211,10 @@ private:
         }
       }
 
-      if (package.size() == 0) {
+      if (node.isFile() && package.size() == 0) {
         context.exitError(kj::str(node.getDisplayName(), ": no Java package name found. See java.capnp."));
       }
-      if (className.size() == 0) {
+      if (node.isFile() && className.size() == 0) {
         context.exitError(kj::str(node.getDisplayName(), ": no Java outer classname found. See java.capnp."));
       }
 

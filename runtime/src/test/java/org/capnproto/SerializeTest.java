@@ -21,23 +21,30 @@
 
 package org.capnproto;
 
-import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.nio.channels.AsynchronousServerSocketChannel;
 import java.nio.channels.AsynchronousSocketChannel;
 import java.nio.channels.CompletionHandler;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.Arrays;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
 
 public class SerializeTest {
 
@@ -71,7 +78,7 @@ public class SerializeTest {
 
       byte[] outputBytes = new byte[exampleBytes.length];
       Serialize.write(new ArrayOutputStream(ByteBuffer.wrap(outputBytes)), messageReader);
-      Assert.assertArrayEquals(exampleBytes, outputBytes);
+      assertArrayEquals(exampleBytes, outputBytes);
     }
 
     // ------
@@ -119,7 +126,7 @@ public class SerializeTest {
       done.get();
     }
     catch (InterruptedException | ExecutionException exc) {
-      Assert.fail(exc.getMessage());
+      Assertions.fail(exc.getMessage());
     }
   }
 
@@ -233,11 +240,11 @@ public class SerializeTest {
   }
 
     @Test
-    @Ignore("Ignored by default because the huge array used in the test results in a long execution")
+    @Disabled("Ignored by default because the huge array used in the test results in a long execution")
     public void computeSerializedSizeInWordsShouldNotOverflowOnLargeSegmentCounts() {
         ByteBuffer dummySegmentBuffer = ByteBuffer.allocate(0);
         ByteBuffer[] segments = new ByteBuffer[Integer.MAX_VALUE / 2];
         Arrays.fill(segments, dummySegmentBuffer);
-        assertThat(Serialize.computeSerializedSizeInWords(segments), is((segments.length * 4L + 4) / Constants.BYTES_PER_WORD));
+        assertEquals(Serialize.computeSerializedSizeInWords(segments), (segments.length * 4L + 4) / Constants.BYTES_PER_WORD);
     }
 }
