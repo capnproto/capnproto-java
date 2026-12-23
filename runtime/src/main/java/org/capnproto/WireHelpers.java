@@ -1181,6 +1181,7 @@ final class WireHelpers {
 
                 return setListPointer(dstSegment, dstCapTable, dstOffset,
                                       new ListReader(resolved.segment,
+                                                     srcCapTable,
                                                      ptr * Constants.BYTES_PER_WORD,
                                                      elementCount,
                                                      wordsPerElement * Constants.BITS_PER_WORD,
@@ -1204,6 +1205,7 @@ final class WireHelpers {
 
                 return setListPointer(dstSegment, dstCapTable, dstOffset,
                                       new ListReader(resolved.segment,
+                                                     srcCapTable,
                                                      resolved.ptr * Constants.BYTES_PER_WORD,
                                                      elementCount,
                                                      step,
