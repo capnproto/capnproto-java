@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+# Inside a source checkout, prefer freshly compiled classes so Maven test runs
+# exercise the current sources rather than a previously built jar.
+if [ -d "$script_dir/compiler/target/classes" ] && [ -d "$script_dir/runtime/target/classes" ]; then
+  exec java -cp "$script_dir/compiler/target/classes:$script_dir/runtime/target/classes" \
+    org.capnproto.CapnpcJavaMain "$@"
+fi
+
+if [ -f "$script_dir/capnpc-java.jar" ]; then
+  exec java -jar "$script_dir/capnpc-java.jar" "$@"
+fi
+
+if [ -f "$script_dir/../share/capnpc-java/capnpc-java.jar" ]; then
+  exec java -jar "$script_dir/../share/capnpc-java/capnpc-java.jar" "$@"
+fi
+
+if [ -f "$script_dir/compiler/target/capnpc-java.jar" ]; then
+  exec java -jar "$script_dir/compiler/target/capnpc-java.jar" "$@"
+fi
+
+echo "capnpc-java: cannot find capnpc-java.jar; run 'make' first." >&2
+exit 1
