@@ -8,11 +8,11 @@ title: Cap'n Proto for Java
 This is a Java implementation of [Cap'n Proto](http://capnproto.org).
 It has two main components:
 
-1. A C++ program `capnpc-java` that
+1. A Java program `capnpc-java` that
 generates Java source code from Cap'n Proto [schemas](https://capnproto.org/language.html)
 by acting as a
 [plugin](https://capnproto.org/otherlang.html#how-to-write-compiler-plugins)
-to the Cap'n Proto schema compiler.
+to the Cap'n Proto schema compiler. The plugin requires Java 11 or newer.
 
 2. A Java package `org.capnproto` that provides runtime support for `capnpc-java`'s generated code.
 
@@ -40,7 +40,8 @@ but we have not embarked on that project yet.
 You will need to [install](http://capnproto.org/install.html) the
 latest release of the Cap'n Proto schema compiler.
 Then, running `make` in the root directory of the capnproto-java repository
-should build `capnpc-java`.
+should build `capnpc-java` and `capnpc-java.jar` (using Maven and JDK 11 or newer).
+The generated Java code continues to run on Java 8.
 
 
 For help on how to invoke the schema compiler:

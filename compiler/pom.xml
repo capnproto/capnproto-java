@@ -31,8 +31,8 @@
     </developers>
     <properties>
       <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-      <maven.compiler.source>1.8</maven.compiler.source>
-      <maven.compiler.target>1.8</maven.compiler.target>
+      <maven.compiler.source>11</maven.compiler.source>
+      <maven.compiler.target>11</maven.compiler.target>
     </properties>
     <dependencies>
         <dependency>
@@ -64,27 +64,12 @@
           <artifactId>maven-antrun-plugin</artifactId>
           <version>3.0.0</version>
           <executions>
-
-            <execution>
-              <id>compile</id>
-              <phase>compile</phase>
-              <configuration>
-                <target>
-                  <exec executable="make" failonerror="true">
-                    <arg value="--directory=.."/>
-                  </exec>
-                </target>
-              </configuration>
-              <goals>
-                <goal>run</goal>
-              </goals>
-            </execution>
-
             <execution>
               <id>generate-test-sources</id>
               <phase>generate-test-sources</phase>
               <configuration>
                 <target>
+                  <delete dir="src/test/generated"/>
                   <mkdir dir="src/test/generated"/>
                   <exec executable="capnp" failonerror="true">
                     <arg value="compile"/>
